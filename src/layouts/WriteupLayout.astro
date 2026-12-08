@@ -1,0 +1,155 @@
+---
+// Mise en page commune à tous les write-ups.
+// Rien de spécifique à une machine ici : tout vient du frontmatter et du Markdown.
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import DifficultyMeter from '../components/DifficultyMeter.astro';
+import WriteupCard from '../components/WriteupCard.astro';
+import Toc from '../components/Toc.astro';
+import Icon from '../components/Icon.astro';
+import {
+  tagsOf,
+  slugify,
+  isoDate,
+  formatDate,
+  writeupUrl,
+  isPublished,
+  type Writeup,
+} from '../lib/writeups';
+
+interface Props {
+  entry: Writeup;
+  headings: MarkdownHeading[];
+  minutesRead?: number;
+  newer?: Writeup;
+  older?: Writeup;
+  related: Writeup[];
+}
+const { entry, headings, minutesRead, newer, older, related } = Astro.props;
+const d = entry.data;
+const tags = tagsOf(entry);
+const description = d.summary ?? `Write-up de la machine ${d.machine} (${d.platform}) : ${d.os}, ${d.difficulty}.`;
+---
+
+<BaseLayout
+  title={d.machine}
+  description={description}
+  type="article"
+  publishedTime={d.date}
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Write-ups', href: '/writeups/' }, { label: d.machine }]}
+>
+  <article class="writeup" data-pagefind-body>
+    <header class="wu-header">
+      {!isPublished(entry) && <p class="badge-draft">Brouillon : visible uniquement en local</p>}
+      <h1 class="wu-h1">{d.machine}</h1>
+      {d.summary && <p class="wu-lead">{d.summary}</p>}
+      <p class="wu-byline">
+        <span><Icon name="calendar" size={15} />Résolue le <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></span>
+        {d.updated && <span>Mis à jour le <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time></span>}
+        {minutesRead && <span><Icon name="clock" size={15} />{minutesRead} min de lecture</span>}
+      </p>
+
+      <div class="machine-card">
+        <dl class="facts">
+          <div class="fact"><dt>Plateforme</dt><dd>{d.platform}</dd></div>
+          <div class="fact"><dt>OS</dt><dd><a href={`/writeups/?os=${d.os}`}>{d.os}</a></dd></div>
+          <div class="fact"><dt>Difficulté</dt><dd><DifficultyMeter value={d.difficulty} /></dd></div>
+          {d.target?.ip && <div class="fact"><dt>IP</dt><dd><code>{d.target.ip}</code></dd></div>}
+          {d.target?.domain && <div class="fact"><dt>Domaine</dt><dd><code>{d.target.domain}</code></dd></div>}
+        </dl>
+        {
+          (tags.length > 0 || d.tools.length > 0) && (
+            <dl>
+              {tags.length > 0 && (
+                <div class="fact-row">
+                  <dt>Techniques</dt>
+                  <dd>
+                    <ul class="chips">
+                      {tags.map((tag) => (
+                        <li><a class="chip chip-link" href={`/tags/${slugify(tag)}/`}>{tag}</a></li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              {d.tools.length > 0 && (
+                <div class="fact-row">
+                  <dt>Outils</dt>
+                  <dd>
+                    <ul class="chips">
+                      {d.tools.map((tool) => (
+                        <li class="chip">{tool}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )
+        }
+      </div>
+      <span hidden data-pagefind-filter={`OS:${d.os}`}></span>
+      <span hidden data-pagefind-filter={`Difficulté:${d.difficulty}`}></span>
+    </header>
+
+    {
+      headings.length > 2 && (
+        <details class="toc-inline">
+          <summary>Sommaire</summary>
+          <Toc headings={headings} />
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+
+  {
+    (older || newer) && (
+      <nav class="prev-next" aria-label="Write-ups précédent et suivant">
+        {older && (
+          <a class="pn-link" href={writeupUrl(older)} rel="prev">
+            <span class="pn-label"><Icon name="arrow-left" size={15} />Plus ancien</span>
+            <span class="pn-title">{older.data.machine}</span>
+          </a>
+        )}
+        {newer && (
+          <a class="pn-link pn-next" href={writeupUrl(newer)} rel="next">
+            <span class="pn-label">Plus récent<Icon name="arrow-right" size={15} /></span>
+            <span class="pn-title">{newer.data.machine}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="related" aria-labelledby="related-title">
+        <h2 id="related-title" class="section-title">Write-ups liés</h2>
+        <div class="wu-grid">
+          {related.map((e) => (
+            <WriteupCard entry={e} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <Fragment slot="panel">
+    {
+      headings.length > 0 && (
+        <nav class="toc" aria-label="Sommaire">
+          <h2 class="panel-title">Sommaire</h2>
+          <Toc headings={headings} />
+        </nav>
+      )
+    }
+  </Fragment>
+</BaseLayout>
+
+<script>
+  import '../scripts/writeup';
+</script>

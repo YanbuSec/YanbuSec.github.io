@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page introuvable" breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Erreur 404' }]}>
+  <header class="page-head">
+    <h1 class="page-title">Page introuvable</h1>
+    <p class="page-lead">Cette adresse ne correspond à aucune page. Le write-up a peut-être changé de nom.</p>
+  </header>
+  <div class="intro-actions">
+    <a class="btn btn-primary" href="/writeups/">Voir tous les write-ups</a>
+    <a class="btn" href="/">Retour à l'accueil</a>
+  </div>
+</BaseLayout>

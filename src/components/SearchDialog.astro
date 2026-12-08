@@ -1,0 +1,18 @@
+---
+// Fenêtre de recherche. L'index est généré par Pagefind après le build (npm run build).
+import Icon from './Icon.astro';
+---
+
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="search-head">
+    <p id="search-title" class="search-title">Rechercher dans les write-ups</p>
+    <button type="button" class="icon-btn" data-search-close aria-label="Fermer la recherche">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div id="search" class="search-body"></div>
+  <p class="search-fallback" data-search-fallback hidden>
+    La recherche fonctionne sur le site publié. En local, lance <code>npm run build</code> puis
+    <code>npm run preview</code>.
+  </p>
+</dialog>

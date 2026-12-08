@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WriteupCard from '../../components/WriteupCard.astro';
+import { getWriteups, getTagIndex, plural, type TagGroup } from '../../lib/writeups';
+
+export async function getStaticPaths() {
+  const tags = getTagIndex(await getWriteups());
+  return tags.map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props as { tag: TagGroup };
+---
+
+<BaseLayout
+  title={`Tag : ${tag.name}`}
+  description={`Write-ups de YanbuSec qui utilisent la technique ${tag.name}.`}
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Tags', href: '/tags/' }, { label: tag.name }]}
+>
+  <header class="page-head">
+    <h1 class="page-title">{tag.name}</h1>
+    <p class="page-lead">{plural(tag.entries.length, 'write-up utilise', 'write-ups utilisent')} cette technique.</p>
+  </header>
+  <div class="wu-list">
+    {tag.entries.map((entry) => <WriteupCard entry={entry} headingLevel={2} />)}
+  </div>
+</BaseLayout>

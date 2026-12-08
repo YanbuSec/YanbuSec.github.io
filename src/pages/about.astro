@@ -1,0 +1,22 @@
+---
+// Le texte de cette page se modifie dans src/content/pages/about.md
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const page = await getEntry('pages', 'about');
+if (!page) throw new Error('src/content/pages/about.md est introuvable');
+const { Content } = await render(page);
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: page.data.title }]}
+>
+  <header class="page-head">
+    <h1 class="page-title">{page.data.title}</h1>
+  </header>
+  <div class="prose">
+    <Content />
+  </div>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { isoDate } from '../lib/writeups';
+import { SITE } from '../config/site';
+
+const showDrafts = import.meta.env.DEV;
+const projects = (
+  await getCollection('projects', (p) => showDrafts || p.data.status.trim().toLowerCase() === 'published')
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout
+  title="Projets"
+  description="Scripts, outils et recherches de YanbuSec."
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Projets' }]}
+>
+  <header class="page-head">
+    <h1 class="page-title">Projets</h1>
+    <p class="page-lead">Scripts, outils et recherches développés en marge des machines.</p>
+  </header>
+  {
+    projects.length > 0 ? (
+      <div class="wu-list">
+        {projects.map((project) => (
+          <article class="wu-card">
+            <div class="wu-meta">
+              <time datetime={isoDate(project.data.date)}>{isoDate(project.data.date)}</time>
+              {project.data.stack.length > 0 && <span>{project.data.stack.join(', ')}</span>}
+            </div>
+            <h2 class="wu-title">{project.data.title}</h2>
+            <p class="wu-summary">{project.data.summary}</p>
+            {(project.data.repo || project.data.url) && (
+              <p class="project-links">
+                {project.data.repo && <a href={project.data.repo}>Code sur GitHub</a>}
+                {project.data.url && <a href={project.data.url}>Voir le projet</a>}
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="empty">
+        <p class="empty-title">Aucun projet publié pour l'instant.</p>
+        <p>
+          Mes dépôts sont sur <a href={SITE.github}>GitHub</a> en attendant.
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>

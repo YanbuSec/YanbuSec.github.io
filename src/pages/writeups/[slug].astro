@@ -1,0 +1,27 @@
+---
+// Une page par fichier de src/content/writeups/ : dog.md → /writeups/dog/
+import { render } from 'astro:content';
+import WriteupLayout from '../../layouts/WriteupLayout.astro';
+import { getWriteups, getPrevNext, getRelated } from '../../lib/writeups';
+
+export async function getStaticPaths() {
+  const all = await getWriteups();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const { newer, older } = getPrevNext(entry, all);
+const related = getRelated(entry, all);
+---
+
+<WriteupLayout
+  entry={entry}
+  headings={headings}
+  minutesRead={remarkPluginFrontmatter.minutesRead}
+  newer={newer}
+  older={older}
+  related={related}
+>
+  <Content />
+</WriteupLayout>

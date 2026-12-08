@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WriteupCard from '../../components/WriteupCard.astro';
+import { getWriteups, getTagIndex, DIFFICULTIES, plural } from '../../lib/writeups';
+
+const all = await getWriteups();
+const tags = getTagIndex(all);
+const systems = ['Linux', 'Windows', 'Other'];
+---
+
+<BaseLayout
+  title="Write-ups"
+  description="Tous les write-ups Hack The Box de YanbuSec, filtrables par OS, difficulté et technique."
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Write-ups' }]}
+>
+  <header class="page-head">
+    <h1 class="page-title">Write-ups</h1>
+    <p class="page-lead">
+      {
+        all.length > 0
+          ? `${plural(all.length, 'machine documentée', 'machines documentées')}, de l'énumération au root.`
+          : 'Les write-ups apparaîtront ici dès leur publication.'
+      }
+    </p>
+  </header>
+
+  {
+    all.length === 0 ? (
+      <div class="empty">
+        <p class="empty-title">Aucun write-up publié pour l'instant.</p>
+        <p>Le premier arrive bientôt.</p>
+      </div>
+    ) : (
+      <>
+        <form class="filters" data-filters role="search" aria-label="Filtrer les write-ups">
+          <div class="field field-grow">
+            <label for="f-q">Machine ou technique</label>
+            <input id="f-q" name="q" type="search" placeholder="ex. sudo, kerberoasting" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f-os">OS</label>
+            <select id="f-os" name="os">
+              <option value="">Tous</option>
+              {systems.map((os) => (
+                <option value={os}>{os}</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-difficulty">Difficulté</label>
+            <select id="f-difficulty" name="difficulty">
+              <option value="">Toutes</option>
+              {DIFFICULTIES.map((d) => (
+                <option value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-tag">Technique</label>
+            <select id="f-tag" name="tag">
+              <option value="">Toutes</option>
+              {tags.map((tag) => (
+                <option value={tag.slug}>{tag.name}</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-sort">Tri</label>
+            <select id="f-sort" name="sort">
+              <option value="recent">Plus récents</option>
+              <option value="oldest">Plus anciens</option>
+              <option value="easy">Difficulté croissante</option>
+              <option value="hard">Difficulté décroissante</option>
+            </select>
+          </div>
+          <button type="reset" class="btn btn-ghost">Réinitialiser</button>
+        </form>
+
+        <p class="results-count" data-count aria-live="polite">
+          {plural(all.length, 'résultat', 'résultats')}
+        </p>
+        <div class="wu-list" data-list>
+          {all.map((entry) => (
+            <WriteupCard entry={entry} headingLevel={2} />
+          ))}
+        </div>
+        <div class="empty" data-empty hidden>
+          <p class="empty-title">Aucun write-up ne correspond à ces filtres.</p>
+          <button type="button" class="btn" data-reset>
+            Réinitialiser les filtres
+          </button>
+        </div>
+      </>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import '../../scripts/filters';
+</script>

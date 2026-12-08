@@ -1,0 +1,42 @@
+# Construit le site à chaque push et le publie sur GitHub Pages depuis la branche main.
+# Sur une pull request, le site est seulement construit : ça vérifie qu'il n'y a pas d'erreur.
+# Réglage à faire une fois : Settings > Pages > Source : « GitHub Actions ».
+name: Déploiement GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      # Installe les dépendances, lance « npm run build » (Astro + index de recherche Pagefind)
+      # et prépare le dossier dist/ pour GitHub Pages.
+      - name: Installer et construire le site
+        uses: withastro/action@v6
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

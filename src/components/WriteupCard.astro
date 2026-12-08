@@ -1,0 +1,49 @@
+---
+// Carte machine, générée depuis le frontmatter du write-up.
+import DifficultyMeter from './DifficultyMeter.astro';
+import {
+  tagsOf,
+  slugify,
+  writeupUrl,
+  isoDate,
+  isPublished,
+  difficultyLevel,
+  type Writeup,
+} from '../lib/writeups';
+
+interface Props {
+  entry: Writeup;
+  headingLevel?: 2 | 3;
+}
+const { entry, headingLevel = 3 } = Astro.props;
+const { machine, os, difficulty, date, summary } = entry.data;
+const tags = tagsOf(entry);
+const Heading = `h${headingLevel}`;
+---
+
+<article
+  class="wu-card"
+  data-os={os}
+  data-difficulty={difficulty}
+  data-level={difficultyLevel(difficulty)}
+  data-date={date.valueOf()}
+  data-tags={tags.map(slugify).join(' ')}
+>
+  <div class="wu-meta">
+    <span>{os}</span>
+    <DifficultyMeter value={difficulty} />
+    <time datetime={isoDate(date)}>{isoDate(date)}</time>
+    {!isPublished(entry) && <span class="badge-draft">Brouillon</span>}
+  </div>
+  <Heading class="wu-title"><a href={writeupUrl(entry)}>{machine}</a></Heading>
+  {summary && <p class="wu-summary">{summary}</p>}
+  {
+    tags.length > 0 && (
+      <ul class="chips" aria-label="Techniques">
+        {tags.slice(0, 5).map((tag) => (
+          <li class="chip">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>
