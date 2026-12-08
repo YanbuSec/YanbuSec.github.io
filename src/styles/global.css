@@ -90,7 +90,7 @@ code, kbd, pre { font-family: var(--font-mono); }
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; gap: 12px;
   min-height: 64px; padding: 8px 40px;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter: saturate(140%) blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -365,6 +365,10 @@ code, kbd, pre { font-family: var(--font-mono); }
   --pagefind-ui-border-width: 1px;
   --pagefind-ui-border-radius: 10px;
   --pagefind-ui-font: var(--font-sans);
+}
+.search-body mark {
+  padding: 0 2px; border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--text-strong);
 }
 .search-fallback { margin: 0; padding: 0 20px 22px; color: var(--muted); }
 
