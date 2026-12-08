@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  breadcrumbs?: Crumb[];
+}
+const { breadcrumbs = [] } = Astro.props;
+const last = breadcrumbs.length - 1;
+---
+
+<header class="topbar">
+  <button
+    type="button"
+    class="icon-btn menu-btn"
+    data-menu-toggle
+    aria-controls="sidebar"
+    aria-expanded="false"
+    aria-label="Ouvrir le menu"
+  >
+    <Icon name="menu" />
+  </button>
+
+  {
+    breadcrumbs.length > 0 && (
+      <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+        <ol>
+          {breadcrumbs.map((crumb, i) => (
+            <li>
+              {crumb.href && i < last ? (
+                <a href={crumb.href}>{crumb.label}</a>
+              ) : (
+                <span aria-current={i === last ? 'page' : undefined}>{crumb.label}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+
+  <button type="button" class="search-btn" data-search-open aria-haspopup="dialog">
+    <Icon name="search" size={16} />
+    <span>Rechercher</span>
+    <kbd>/</kbd>
+  </button>
+</header>

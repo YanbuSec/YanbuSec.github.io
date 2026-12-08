@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWriteups, getTagIndex } from '../../lib/writeups';
+
+const tags = getTagIndex(await getWriteups());
+---
+
+<BaseLayout
+  title="Tags"
+  description="Les techniques couvertes par les write-ups de YanbuSec."
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Tags' }]}
+>
+  <header class="page-head">
+    <h1 class="page-title">Tags</h1>
+    <p class="page-lead">Les techniques rencontrées dans les write-ups, de la plus fréquente à la plus rare.</p>
+  </header>
+  {
+    tags.length > 0 ? (
+      <ul class="tag-index">
+        {tags.map((tag) => (
+          <li>
+            <a href={`/tags/${tag.slug}/`}>
+              {tag.name}
+              <span class="tag-count">{tag.entries.length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty">
+        <p class="empty-title">Aucun tag pour l'instant.</p>
+        <p>Les tags viennent des techniques renseignées dans chaque write-up.</p>
+      </div>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DifficultyMeter from '../components/DifficultyMeter.astro';
+import { getWriteups, writeupUrl, isoDate } from '../lib/writeups';
+
+const all = await getWriteups();
+const years = new Map<number, typeof all>();
+for (const entry of all) {
+  const year = entry.data.date.getUTCFullYear();
+  years.set(year, [...(years.get(year) ?? []), entry]);
+}
+const dayMonth = (d: Date) =>
+  new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(d);
+---
+
+<BaseLayout
+  title="Archives"
+  description="Tous les write-ups de YanbuSec par ordre chronologique."
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Archives' }]}
+>
+  <header class="page-head">
+    <h1 class="page-title">Archives</h1>
+    <p class="page-lead">Chaque machine, dans l'ordre où elle a été résolue.</p>
+  </header>
+  {
+    all.length === 0 ? (
+      <div class="empty">
+        <p class="empty-title">Rien à archiver pour l'instant.</p>
+        <p>Les write-ups publiés apparaîtront ici, classés par année.</p>
+      </div>
+    ) : (
+      [...years].map(([year, entries]) => (
+        <section class="archive-year" aria-labelledby={`y-${year}`}>
+          <h2 id={`y-${year}`} class="section-title">{year}</h2>
+          <ol class="archive-list">
+            {entries.map((entry) => (
+              <li>
+                <time class="archive-date" datetime={isoDate(entry.data.date)}>{dayMonth(entry.data.date)}</time>
+                <a class="archive-title" href={writeupUrl(entry)}>{entry.data.machine}</a>
+                <span class="archive-meta">
+                  <span>{entry.data.os}</span>
+                  <DifficultyMeter value={entry.data.difficulty} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    )
+  }
+</BaseLayout>

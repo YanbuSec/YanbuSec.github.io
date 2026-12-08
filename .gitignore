@@ -1,0 +1,16 @@
+# Dépendances et fichiers générés
+node_modules/
+dist/
+.astro/
+
+# Environnement local
+.env
+.env.*
+!.env.example
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Exports Notion bruts (à convertir avec npm run import:notion, pas à versionner)
+notion-export/

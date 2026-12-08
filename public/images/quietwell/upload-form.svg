@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="1200" height="675" fill="#f4f5f6"/>
+  <rect width="1200" height="56" fill="#e3e6e8"/>
+  <circle cx="32" cy="28" r="7" fill="#c8ccd0"/>
+  <circle cx="56" cy="28" r="7" fill="#c8ccd0"/>
+  <circle cx="80" cy="28" r="7" fill="#c8ccd0"/>
+  <rect x="120" y="14" width="560" height="28" rx="14" fill="#ffffff"/>
+  <text x="140" y="33" font-size="15" fill="#5a6166">http://quietwell.htb/upload</text>
+  <rect x="360" y="140" width="480" height="400" rx="12" fill="#ffffff" stroke="#d7dbde"/>
+  <text x="400" y="200" font-size="26" font-weight="700" fill="#0d0f10">Envoyer un document</text>
+  <text x="400" y="236" font-size="16" fill="#5a6166">Formats acceptés : .jpg, .png</text>
+  <rect x="400" y="270" width="400" height="120" rx="10" fill="#f4f5f6" stroke="#cfd4d8" stroke-dasharray="8 6"/>
+  <text x="600" y="336" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="17" fill="#0d0f10">shell.php.jpg</text>
+  <rect x="400" y="420" width="160" height="48" rx="10" fill="#0d0f10"/>
+  <text x="480" y="450" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">Envoyer</text>
+  <text x="580" y="450" font-size="15" fill="#23744f">Fichier enregistré dans /uploads/</text>
+</svg>

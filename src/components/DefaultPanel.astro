@@ -1,0 +1,40 @@
+---
+// Panneau de droite par défaut : derniers write-ups mis à jour et tags les plus utilisés.
+import { getWriteups, getTagIndex, writeupUrl } from '../lib/writeups';
+
+const all = await getWriteups();
+const lastChange = (d: (typeof all)[number]['data']) => (d.updated ?? d.date).valueOf();
+const recent = [...all].sort((a, b) => lastChange(b.data) - lastChange(a.data)).slice(0, 5);
+const tags = getTagIndex(all).slice(0, 12);
+---
+
+{
+  recent.length > 0 && (
+    <section>
+      <h2 class="panel-title">Mis à jour récemment</h2>
+      <ul class="panel-list">
+        {recent.map((entry) => (
+          <li>
+            <a href={writeupUrl(entry)}>{entry.data.machine}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+{
+  tags.length > 0 && (
+    <section>
+      <h2 class="panel-title">Tags populaires</h2>
+      <ul class="tag-cloud">
+        {tags.map((tag) => (
+          <li>
+            <a class="chip chip-link" href={`/tags/${tag.slug}/`}>
+              {tag.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

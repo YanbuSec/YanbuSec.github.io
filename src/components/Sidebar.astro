@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { SITE, NAV, SOCIALS } from '../config/site';
+
+const path = Astro.url.pathname;
+const isSection = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<aside id="sidebar" class="sidebar" aria-label="Barre latérale">
+  <a class="brand" href="/">
+    <img class="brand-avatar" src={SITE.avatar} alt="" width="100" height="100" />
+    <span class="brand-name">{SITE.name}</span>
+  </a>
+  <p class="brand-tagline">{SITE.tagline}</p>
+
+  <nav class="side-nav" aria-label="Navigation principale">
+    <ul>
+      {
+        NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={{ 'is-active': isSection(item.href) }}
+              aria-current={path === item.href ? 'page' : undefined}
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="Changer de thème">
+      <Icon name="sun" class="icon-sun" />
+      <Icon name="moon" class="icon-moon" />
+    </button>
+    {
+      SOCIALS.map((link) => (
+        <a
+          class="icon-btn"
+          href={link.href}
+          aria-label={link.label}
+          title={link.label}
+          rel={link.href.startsWith('http') ? 'me noopener' : undefined}
+        >
+          <Icon name={link.icon} />
+        </a>
+      ))
+    }
+  </div>
+</aside>
+<div class="scrim" data-scrim hidden></div>

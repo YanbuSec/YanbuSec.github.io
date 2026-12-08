@@ -1,0 +1,25 @@
+---
+// Sommaire généré depuis les titres du write-up (sections et sous-sections).
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+const top = headings.length ? Math.min(...headings.map((h) => h.depth)) : 2;
+const items = headings.filter((h) => h.depth <= top + 1);
+---
+
+{
+  items.length > 0 && (
+    <ol class="toc-list">
+      {items.map((h) => (
+        <li class:list={{ 'toc-sub': h.depth > top }}>
+          <a href={`#${h.slug}`} data-toc-link={h.slug}>
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
+}
